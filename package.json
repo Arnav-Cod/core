@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Seva Setu Foundation website and staff workspace",
-  "engines": { "node": ">=22.13" },
+  "engines": { "node": ">=22.16" },
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "wrangler d1 migrations apply DB --local && wrangler dev --local",

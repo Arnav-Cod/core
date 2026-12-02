@@ -1,12 +1,10 @@
 # Seva Setu Foundation
 
-The NGO website and staff workspace share one Cloudflare Worker and one managed Cloudflare D1 database. ChatGPT Sites hosts the private review version. GitHub holds the source code. Publishing a branch on GitHub does not deploy it to Sites.
-
-[Open the private review site](https://seva-setu-foundation-ngo.arnav-singla-1964.chatgpt.site) · [Open the staff workspace](https://seva-setu-foundation-ngo.arnav-singla-1964.chatgpt.site/#dashboard)
+The NGO website and staff workspace run on a Cloudflare Worker backed by one managed Cloudflare D1 database. The local build is verified. The private ChatGPT Sites project has been created, and deployment is pending. GitHub holds the source code.
 
 ## Reviewing the site
 
-Sign in to the private site with the account used to create it. On the staff dashboard, choose **Continue as site owner**. The Sites gateway authenticates the owner and the Worker issues a 12-hour session. Uploaded files, contact details, staff salaries and donor identities are private. A staff profile appears in the public directory only when an administrator opts in. Staff records are separate from login accounts.
+For a review today, follow **Running locally** below and open `/#dashboard` to sign in with your local administrator password. After the private Sites deployment, the owner can choose **Continue as site owner** on the dashboard. The Sites gateway authenticates the owner and the Worker issues a 12-hour session. Uploaded files, staff salaries and private contact details stay in the staff workspace. A staff profile appears in the public directory only when an administrator opts in. Staff records are separate from login accounts.
 
 The new database starts with the repository's illustrative records. The workspace stores people, projects, donations, expenses, documents, events, applications, messages and website settings. The existing backup and restore controls are available under Admin & security. A restore replaces editable workspace records. The payment ledger is managed separately and survives workspace restores. Back up an existing workspace before importing a replacement.
 
@@ -28,7 +26,7 @@ A private site requires visitor sign-in. The signed browser confirmation can wor
 
 ## Running locally
 
-Use Node.js 22.13 or newer. Copy `.env.example` to `.dev.vars`, set a unique local administrator password of at least 16 characters, then run the following commands.
+Use Node.js 22.16 or newer. Copy `.env.example` to `.dev.vars`, set a unique local administrator password of at least 16 characters, then run the following commands.
 
 ```sh
 npm ci
