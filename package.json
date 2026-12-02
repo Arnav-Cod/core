@@ -1,0 +1,16 @@
+{
+  "name": "seva-setu-foundation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Seva Setu Foundation website and staff workspace",
+  "engines": { "node": ">=22.16" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "wrangler d1 migrations apply DB --local && wrangler dev --local",
+    "test": "node --test tests/*.test.cjs tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "wrangler": "4.92.0"
+  }
+}
