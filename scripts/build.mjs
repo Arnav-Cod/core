@@ -17,4 +17,4 @@ await build({
   loader: { '.html': 'text' }
 });
 await mkdir('dist/.openai', { recursive: true });
-await cp('.openai/hosting.json', 'dist/.openai/hosting.json');
+await cp('launch/hosting.json', 'dist/.openai/hosting.json');

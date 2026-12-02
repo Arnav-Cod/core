@@ -46,7 +46,7 @@ npm run build
 - `backend/worker.mjs` serves the homepage and API. The build bundles it into `dist/server/index.js`.
 - `backend/workspace.mjs` stores each workspace record separately. Staff edits use a revision check and a database transaction. Public forms insert directly so concurrent visitors cannot overwrite staff records.
 - `backend/payments.mjs` and `web/donations.js` implement the donation flow. `drizzle/` contains ordered schema migrations applied during Sites deployment.
-- `.openai/hosting.json` identifies the private Sites project and its D1 binding. Publish a new Sites version from the tested source and build output to release changes. Sites provisions the Worker and database.
+- `launch/hosting.json` identifies the private Sites project and its D1 binding. The build copies it to `dist/.openai/hosting.json`. When preparing a release in the separate Sites checkout, also copy the manifest to `.openai/hosting.json` at that checkout’s root before packaging. Sites provisions the Worker and database.
 - The public data response can be cached at the edge for 30 seconds. Private screens and checkout responses use no-store. The staff screen still loads a full workspace snapshot for editing and exports. Measure with representative record counts before setting a production traffic target.
 
 [Cloudflare static assets](https://developers.cloudflare.com/workers/static-assets/binding/) · [D1 capacity and limits](https://developers.cloudflare.com/d1/platform/limits/)
