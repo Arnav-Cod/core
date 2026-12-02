@@ -1,5 +1,4 @@
-/* Project impact, volunteer matching, and corporate partnerships.
-   Uses the existing browser-local workspace; no submissions leave this browser. */
+/* Project impact, volunteer matching, and corporate partnerships. */
 (() => {
   'use strict';
   const api = () => window.Seva;
@@ -12,7 +11,6 @@
   const num = value => Math.max(0, Number(value) || 0);
   const stages = ['Applied','Orientation','Assigned','Completed','Declined'];
   const partnerStages = ['New','Discussion','Proposal shared','Agreed','Closed'];
-  const lists = ['impactMilestones','impactUpdates','opportunities','volunteerMatches','partnershipEnquiries'];
   let adminTab = 'opportunities';
   let filters = {location:'',cause:'',availability:'',skills:''};
   const image = value => {
@@ -23,34 +21,11 @@
   const button = (label, action, record='', secondary=false) => `<button type="button" class="sg-button ${secondary?'secondary':''}" data-action="sg-${action}" data-id="${e(record)}">${e(label)}</button>`;
   const chip = label => `<span class="sg-chip">${e(label)}</span>`;
   const empty = (title, body) => `<div class="sg-empty"><h3>${e(title)}</h3><p>${e(body)}</p></div>`;
-  const notice = '<p class="sg-demo">Interactive demo · Illustrative programmes and results. Submissions are saved only in this browser.</p>';
+  const notice = '<p class="sg-demo">Illustrative programmes and results. Submitted details are stored securely for foundation review.</p>';
   const project = projectId => db().projects.find(p => p.id === projectId);
   const projects = () => db().projects.filter(p => p.status !== 'On hold');
   const publishedUpdates = projectId => db().impactUpdates.filter(u => u.projectId===projectId && u.status==='Published' && u.approved===true && u.date<=today()).sort((a,b)=>b.date.localeCompare(a.date));
   const milestones = projectId => db().impactMilestones.filter(m => m.projectId===projectId && m.visibility==='Published').sort((a,b)=>a.date.localeCompare(b.date));
-
-  function initialize(data) {
-    for (const key of lists) if (!Array.isArray(data[key])) data[key]=[];
-    if (data.growthVersion) return;
-    const seeds = [
-      ['SSF-P-001','Learning kits ready','2026-09-12','Completed','Reading sessions underway','2026-10-15','In progress','A new chapter for young learners','Sample update: volunteer-led reading sessions and learning kits support children at the community learning centre.','Learning kits distributed',120],
-      ['SSF-P-002','Health camp preparations','2026-10-10','Completed','Community screening camp','2026-11-15','Planned','Care, closer to the community','Sample update: the team has prepared a community screening and awareness programme, with follow-up referrals planned.','People reached',240],
-      ['SSF-P-003','Digital skills cohort begins','2026-09-20','Completed','Skills workshop completion','2026-12-10','Planned','Building confidence through skills','Sample update: women are practising digital literacy and practical skills through guided community workshops.','Workshop participants',65],
-      ['SSF-P-004','Sapling planting drive','2026-10-12','Completed','First survival check','2026-11-22','Planned','Planting is only the beginning','Sample update: volunteers have planted saplings and established a watering rota. The next visit will check how they are growing.','Saplings planted',80]
-    ];
-    for (const [pid,t1,d1,s1,t2,d2,s2,title,body,metric,value] of seeds) {
-      if (!data.projects.some(p=>p.id===pid)) continue;
-      data.impactMilestones.push({id:pid+'-MS1',projectId:pid,title:t1,date:d1,status:s1,visibility:'Published'}, {id:pid+'-MS2',projectId:pid,title:t2,date:d2,status:s2,visibility:'Published'});
-      data.impactUpdates.push({id:pid+'-UP1',projectId:pid,title,body,date:'2026-10-24',metric,value,status:'Published',approved:true,photo:'',photoCaption:'',demo:true});
-    }
-    data.opportunities.push(
-      {id:'SSF-OP-001',title:'Help a child discover the joy of reading',projectId:'SSF-P-001',location:'Community learning centre',cause:'Education',availability:'Weekends',schedule:'Saturdays · 10:00–12:00',hours:2,skills:'Teaching, Hindi, Reading',capacity:8,status:'Open',description:'Support small-group reading and mathematics activities. An orientation and teaching resources are provided before your first session.'},
-      {id:'SSF-OP-002',title:'Support a community health camp',projectId:'SSF-P-002',location:'Community health centre',cause:'Healthcare',availability:'Weekends',schedule:'Sundays · 09:00–13:00',hours:4,skills:'Community outreach, Registration, First aid',capacity:12,status:'Open',description:'Help with registration, queues and health-awareness materials. Clinical care is provided only by qualified professionals.'},
-      {id:'SSF-OP-003',title:'Mentor digital skills from anywhere',projectId:'SSF-P-003',location:'Remote',cause:'Women Empowerment',availability:'Flexible',schedule:'One weekly session · time agreed with coordinator',hours:2,skills:'Digital literacy, Mentoring, Design',capacity:6,status:'Open',description:'Guide learners through email, online forms and everyday digital tools. Meet your coordinator at orientation to agree your sessions.'},
-      {id:'SSF-OP-004',title:'Help our neighbourhood grow greener',projectId:'SSF-P-004',location:'Neighbourhood green space',cause:'Environment',availability:'Weekdays',schedule:'Wednesdays · 07:00–09:00',hours:2,skills:'Gardening, Photography, Logistics',capacity:10,status:'Open',description:'Join a local care team to water saplings, record survival and share progress from the green space.'}
-    );
-    data.growthVersion=1;
-  }
 
   function shell(active, content) {
     const name=db().settings.name || 'Seva Setu Foundation';
@@ -88,7 +63,7 @@
     if(opening) categories['Opening / other programme spending']=opening;
     const latestMetrics=[...new Map(updates.filter(u=>u.metric).reverse().map(u=>[u.metric,u])).values()];
     updates.sort((a,b)=>b.date.localeCompare(a.date));
-    return shell('impact',`<div class="sg-container"><a class="sg-back" href="#impact">← All projects</a><section class="sg-project-hero"><div>${chip(p.category)}<h1>${e(p.name)}</h1><p>${e(p.description)}</p><div class="sg-tags">${chip(p.location)}${chip(p.status)}</div></div><img src="${e(image(p.image))}" alt="${e(p.name)} programme illustration"></section>${notice}<div class="sg-detail-grid"><div><section class="sg-card"><div class="sg-section-head"><h2>Progress, step by step</h2><span class="sg-muted">${ms.filter(m=>m.status==='Completed').length}/${ms.length} milestones complete</span></div><ol class="sg-timeline">${ms.map(m=>`<li class="${m.status==='Completed'?'done':''}"><span class="sg-timeline-dot" aria-hidden="true"></span><div><small>${date(m.date)}</small><h3>${e(m.title)}</h3>${chip(m.status)}</div></li>`).join('')}</ol>${ms.length?'':empty('Milestones coming soon','The programme team has not published its plan yet.')}</section><section class="sg-updates"><div class="sg-section-head"><h2>From the field</h2><span class="sg-muted">Reviewed programme updates</span></div>${updates.map(u=>`<article class="sg-card"><span class="sg-kicker">${date(u.date)}${u.demo?' · Sample update':''}</span><h3>${e(u.title)}</h3><p class="sg-prewrap">${e(u.body)}</p>${u.photo&&image(u.photo)?`<figure><img class="sg-update-photo" src="${e(image(u.photo))}" alt="${e(u.photoCaption)}" loading="lazy"><figcaption>${e(u.photoCaption)}</figcaption></figure>`:''}${u.metric?`<div class="sg-result"><strong>${num(u.value).toLocaleString('en-IN')}</strong><span>${e(u.metric)}<small>Reported as of ${date(u.date)}</small></span></div>`:''}</article>`).join('')||empty('The story is just beginning','Approved updates will appear here as work progresses.')}</section></div><aside><section class="sg-card sg-support"><span class="sg-kicker">Your support at work</span><h2>Every contribution counts.</h2>${funding(p)}<div class="sg-mini-grid"><div><strong>${money(Math.max(0,num(p.budget)-num(p.raised)))}</strong><small>Still to raise</small></div><div><strong>${num(p.beneficiaries)}</strong><small>Reported beneficiaries</small></div></div>${button('Support '+p.name,'support',pid)}<p class="sg-fine">Save a donation pledge. Payments are not collected in this preview.</p></section><section class="sg-card"><h2>Where the funds go</h2><dl class="sg-spending">${Object.entries(categories).map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${money(value)}</dd></div>`).join('')||'<p>No spending recorded yet.</p>'}</dl><p class="sg-fine">Paid expenses and opening programme spending. Pending expenses are excluded.${itemized>num(p.spent)?' Itemized expenses exceed the project total; the team should reconcile these records.':''}</p></section>${latestMetrics.length?`<section class="sg-card"><h2>Latest reported outcomes</h2>${latestMetrics.map(u=>`<div class="sg-result"><strong>${num(u.value)}</strong><span>${e(u.metric)}<small>${date(u.date)}</small></span></div>`).join('')}</section>`:''}</aside></div></div>`);
+    return shell('impact',`<div class="sg-container"><a class="sg-back" href="#impact">← All projects</a><section class="sg-project-hero"><div>${chip(p.category)}<h1>${e(p.name)}</h1><p>${e(p.description)}</p><div class="sg-tags">${chip(p.location)}${chip(p.status)}</div></div><img src="${e(image(p.image))}" alt="${e(p.name)} programme illustration"></section>${notice}<div class="sg-detail-grid"><div><section class="sg-card"><div class="sg-section-head"><h2>Progress, step by step</h2><span class="sg-muted">${ms.filter(m=>m.status==='Completed').length}/${ms.length} milestones complete</span></div><ol class="sg-timeline">${ms.map(m=>`<li class="${m.status==='Completed'?'done':''}"><span class="sg-timeline-dot" aria-hidden="true"></span><div><small>${date(m.date)}</small><h3>${e(m.title)}</h3>${chip(m.status)}</div></li>`).join('')}</ol>${ms.length?'':empty('Milestones coming soon','The programme team has not published its plan yet.')}</section><section class="sg-updates"><div class="sg-section-head"><h2>From the field</h2><span class="sg-muted">Reviewed programme updates</span></div>${updates.map(u=>`<article class="sg-card"><span class="sg-kicker">${date(u.date)}${u.demo?' · Sample update':''}</span><h3>${e(u.title)}</h3><p class="sg-prewrap">${e(u.body)}</p>${u.photo&&image(u.photo)?`<figure><img class="sg-update-photo" src="${e(image(u.photo))}" alt="${e(u.photoCaption)}" loading="lazy"><figcaption>${e(u.photoCaption)}</figcaption></figure>`:''}${u.metric?`<div class="sg-result"><strong>${num(u.value).toLocaleString('en-IN')}</strong><span>${e(u.metric)}<small>Reported as of ${date(u.date)}</small></span></div>`:''}</article>`).join('')||empty('The story is just beginning','Approved updates will appear here as work progresses.')}</section></div><aside><section class="sg-card sg-support"><span class="sg-kicker">Your support at work</span><h2>Every contribution counts.</h2>${funding(p)}<div class="sg-mini-grid"><div><strong>${money(Math.max(0,num(p.budget)-num(p.raised)))}</strong><small>Still to raise</small></div><div><strong>${num(p.beneficiaries)}</strong><small>Reported beneficiaries</small></div></div>${button('Support '+p.name,'support',pid)}<p class="sg-fine">Make a one-time contribution to this programme through Razorpay.</p></section><section class="sg-card"><h2>Where the funds go</h2><dl class="sg-spending">${Object.entries(categories).map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${money(value)}</dd></div>`).join('')||'<p>No spending recorded yet.</p>'}</dl><p class="sg-fine">Paid expenses and opening programme spending. Pending expenses are excluded.${itemized>num(p.spent)?' Itemized expenses exceed the project total; the team should reconcile these records.':''}</p></section>${latestMetrics.length?`<section class="sg-card"><h2>Latest reported outcomes</h2>${latestMetrics.map(u=>`<div class="sg-result"><strong>${num(u.value)}</strong><span>${e(u.metric)}<small>${date(u.date)}</small></span></div>`).join('')}</section>`:''}</aside></div></div>`);
   }
 
   function places(op) { return Math.max(0,num(op.capacity)-db().volunteerMatches.filter(a=>a.opportunityId===op.id&&a.status==='Assigned').length); }
@@ -119,40 +94,38 @@
     return shell('partnerships',hero('Corporate partnerships','Shared purpose.<br><em>Greater possibility.</em>','Bring your company’s people, resources and expertise to programmes that strengthen communities.',`<div class="sg-hero-note"><span class="sg-big">Together</span><strong>A partnership with a clear plan.</strong><p>Agree the scope, define milestones and follow the work through regular reporting.</p></div>`)+`<div class="sg-container">${notice}<div class="sg-grid three sg-partner-types">${[['01','Fund a programme','Support a defined project budget and follow its milestones.'],['02','Share your team’s skills','Create meaningful employee volunteering opportunities.'],['03','Build a longer partnership','Combine funding, mentoring and agreed reporting.']].map(([n,t,p])=>`<article class="sg-card"><span class="sg-index">${n}</span><h2>${t}</h2><p>${p}</p></article>`).join('')}</div><div class="sg-section-head"><div><span class="sg-kicker">Explore a starting point</span><h2>Choose a cause that fits your company</h2></div></div><div class="sg-grid two">${projects().filter(p=>p.status!=='Completed').map(p=>`<article class="sg-card"><div class="sg-partner-project"><img src="${e(image(p.image))}" alt="${e(p.name)} programme illustration" loading="lazy"><div>${chip(p.category)}<h2>${e(p.name)}</h2><p>${e(p.description)}</p></div></div><div class="sg-mini-grid"><div><strong>${money(p.budget)}</strong><small>Programme budget</small></div><div><strong>${money(Math.max(0,num(p.budget)-num(p.raised)))}</strong><small>Remaining funding target</small></div></div><div class="sg-actions">${button('Discuss a partnership','partner-enquiry',p.id)}${button('Download proposal','proposal',p.id,true)}</div></article>`).join('')||empty('Let’s explore a partnership','Share your interests using the enquiry form below.')}</div><section class="sg-partner-cta"><div><span class="sg-kicker">Have something else in mind?</span><h2>Start a conversation.</h2><p>Tell us your focus, team size and timeline. Build the scope together.</p></div>${button('Make a partnership enquiry','partner-enquiry')}</section></div>`);
   }
   function showForm(title,body,subtitle='') { api().modal(title,`<div class="sg-form">${body}</div>`,subtitle,true); }
-  function transact(action, fn) {
+  async function transact(action, fn) {
     const previous=JSON.parse(JSON.stringify(db()));
     try { fn(); } catch(error) { api().db=previous; api().toast(error.message); return false; }
-    if(!api().save(action)) { api().db=previous; window.foundationData=previous; return false; }
-    return true;
+    return api().save(action);
   }
   function bindForm(handler) {
     const form=document.getElementById('sg-form');
-    form.onsubmit=event=>{event.preventDefault();const values=Object.fromEntries(new FormData(form));Object.keys(values).forEach(k=>values[k]=values[k].trim());handler(values,form);};
+    form.onsubmit=event=>{event.preventDefault();const values=Object.fromEntries(new FormData(form));Object.keys(values).forEach(k=>values[k]=values[k].trim());return handler(values,form);};
   }
   function confirmation(title,reference,body) {
-    showForm(title,`<div class="sg-confirm"><span aria-hidden="true">✓</span><h3>${e(reference)}</h3><p>${e(body)}</p><p class="sg-demo">Saved in this browser only. The foundation has not been notified.</p>${button('Done','close')}</div>`);
+    showForm(title,`<div class="sg-confirm"><span aria-hidden="true">✓</span><h3>${e(reference)}</h3><p>${e(body)}</p>${button('Done','close')}</div>`);
   }
   function applicationForm(opId) {
     const o=availableOpportunities().find(o=>o.id===opId);
     if(!o||!places(o)) return api().toast('This opportunity is no longer available.');
     showForm('Apply to volunteer',`<p class="sg-form-intro"><strong>${e(o.title)}</strong><br>${e(o.location)} · ${e(o.schedule)}</p>${notice}<form id="sg-form"><div class="sg-form-grid">${field('name','Full name','','text','required autocomplete="name"')}${field('email','Email address','','email','required autocomplete="email" maxlength="180"')}${field('phone','Phone (optional)','','tel','maxlength="25" autocomplete="tel"')}${field('skills','Your skills & interests','','text','required')}${area('motivation','What would you like to contribute?')}${consent('consent','I agree to share these details with the foundation for this volunteer application.')}</div>${formEnd('Save application')}</form>`,'Find your place in a programme that matters.');
-    bindForm(v=>{
+    bindForm(async (v, form)=>{
       if(!v.name||!v.skills||!v.motivation) return api().toast('Complete your name, skills and message.');
       if(v.consent!=='on') return api().toast('Please agree to share your application details.');
       const current=availableOpportunities().find(x=>x.id===opId);
       if(!current||!places(current)) return api().toast('This opportunity is no longer available.');
-      if(db().volunteerMatches.some(a=>a.opportunityId===opId&&a.email.toLowerCase()===v.email.toLowerCase()&&a.status!=='Declined')) return api().toast('You already have an application for this opportunity.');
-      const ref=id('VA');
-      if(transact('Volunteer opportunity application saved',()=>db().volunteerMatches.unshift({...v,id:ref,opportunityId:opId,date:today(),status:'Applied',verifiedHours:0,personId:'',orientationDate:'',notes:''}))) confirmation('Your application is saved',ref,'Your next step is coordinator review and orientation. You can review this demo application under Volunteer opportunities → Applications in the management workspace.');
+      const result = await api().submitPublic('volunteer', {...v, opportunityId:opId}, form);
+      if (result && form.isConnected) confirmation('Application received', result.id, 'The volunteer coordinator will review your application and contact you about orientation.');
     });
   }
   function partnershipForm(pid='') {
     showForm('Let’s build a partnership',`${notice}<form id="sg-form"><div class="sg-form-grid">${field('company','Company name','','text','required autocomplete="organization"')}${field('name','Contact name','','text','required autocomplete="name"')}${field('email','Work email','','email','required autocomplete="email" maxlength="180"')}${field('phone','Phone (optional)','','tel','maxlength="25"')}${select('projectId','Programme',[['','Open to suggestions'],...projects().map(p=>[p.id,p.name])],pid)}${select('type','Partnership interest',['Programme funding','Employee volunteering','Funding & volunteering'])}${field('budget','Indicative budget (₹, optional)','','number','min="0" step="1"')}${field('teamSize','Volunteer team size (optional)','','number','min="0" max="10000" step="1"')}${area('message','Your goals and preferred timeline')}${consent('consent','I agree to share these details with the foundation about this partnership enquiry.')}</div>${formEnd('Save enquiry')}</form>`,'A starting point for a shared plan.');
-    bindForm(v=>{
+    bindForm(async (v, form)=>{
       if(!v.company||!v.name||!v.message) return api().toast('Complete the company, contact name and goals.');
       if(v.consent!=='on') return api().toast('Please agree to share your enquiry details.');
-      const ref=id('CP');
-      if(transact('Corporate partnership enquiry saved',()=>db().partnershipEnquiries.unshift({...v,budget:num(v.budget),teamSize:num(v.teamSize),id:ref,date:today(),status:'New',owner:'',followUp:'',reportDue:'',notes:''}))) confirmation('Your enquiry is saved',ref,'The enquiry is available in Corporate partnerships in this browser’s management workspace. A partnership is confirmed only after the foundation agrees the scope.');
+      const result = await api().submitPublic('partnership', v, form);
+      if (result && form.isConnected) confirmation('Enquiry received', result.id, 'The foundation team will review your proposed partnership.');
     });
   }
   function downloadProposal(pid) {
@@ -191,41 +164,41 @@
     const m=db().impactMilestones.find(m=>m.id===recordId)||{date:today(),status:'Planned',visibility:'Draft'};
     if(!db().projects.length)return api().toast('Create a project first.');
     showForm(recordId?'Edit milestone':'Add a milestone',`<form id="sg-form"><div class="sg-form-grid">${select('projectId','Project',projectOptions(),m.projectId,true)}${field('title','Milestone',m.title,'text','required')}${field('date','Target date',m.date,'date','required')}${select('status','Progress',['Planned','In progress','Completed'],m.status)}${select('visibility','Visibility',['Draft','Published'],m.visibility)}</div>${formEnd()}</form>`,'Published milestones appear on the project’s public timeline.');
-    bindForm(v=>{
+    bindForm(async v=>{
       if(!v.title)return api().toast('Enter a milestone title.');
-      if(transact('Saved project milestone',()=>{if(recordId)Object.assign(db().impactMilestones.find(x=>x.id===recordId),v);else db().impactMilestones.push({...v,id:id('MS')});})){api().closeModal();api().render();api().toast('Milestone saved.');}
+      if(await transact('Saved project milestone',()=>{if(recordId)Object.assign(db().impactMilestones.find(x=>x.id===recordId),v);else db().impactMilestones.push({...v,id:id('MS')});})){api().closeModal();api().render();api().toast('Milestone saved.');}
     });
   }
   function updateForm(recordId='') {
     const u=db().impactUpdates.find(u=>u.id===recordId)||{date:today(),status:'Draft',value:0};
     if(!db().projects.length)return api().toast('Create a project first.');
     showForm(recordId?'Edit field update':'Write a field update',`<form id="sg-form"><div class="sg-form-grid">${select('projectId','Project',projectOptions(),u.projectId,true)}${field('title','Headline',u.title,'text','required')}${field('date','Report date',u.date,'date','required')}${select('status','Publication',['Draft','Published'],u.status)}${area('body','What happened?',u.body)}${field('metric','Outcome label (optional)',u.metric)}${field('value','Total reported outcome',u.value,'number','min="0" step="1"')}<p class="sg-fine sg-full">Report the total as of this date, for example “Learning kits distributed: 120”. The tracker shows the latest total for each label.</p>${field('photo','Photo URL or bundled asset path (optional)',u.photo)}${field('photoCaption','Photo description / caption',u.photoCaption)}${consent('approved','I have reviewed the figures and wording, and have permission to publish any included personal stories or photos.',u.approved===true)}</div>${formEnd()}</form>`,'Drafts stay in the workspace. Published updates require review.');
-    bindForm(v=>{
+    bindForm(async v=>{
       if(!v.title||!v.body)return api().toast('Enter a headline and update.');
       if(v.status==='Published'&&v.approved!=='on') return api().toast('Review the update and confirm permission before publishing.');
       if(v.photo&&!image(v.photo))return api().toast('Use an HTTPS image URL or a bundled asset path.');
       if(v.photo&&!v.photoCaption)return api().toast('Add a description for the photo.');
       v.approved=v.approved==='on';v.value=num(v.value);
-      if(transact('Saved project field update',()=>{if(recordId)Object.assign(db().impactUpdates.find(x=>x.id===recordId),v);else db().impactUpdates.unshift({...v,id:id('UP'),demo:false});})){api().closeModal();api().render();api().toast(v.status==='Published'?'Reviewed update published.':'Draft saved.');}
+      if(await transact('Saved project field update',()=>{if(recordId)Object.assign(db().impactUpdates.find(x=>x.id===recordId),v);else db().impactUpdates.unshift({...v,id:id('UP'),demo:false});})){api().closeModal();api().render();api().toast(v.status==='Published'?'Reviewed update published.':'Draft saved.');}
     });
   }
   function opportunityForm(recordId='') {
     const o=db().opportunities.find(o=>o.id===recordId)||{status:'Open',hours:2,capacity:5,availability:'Weekends'};
     if(!db().projects.length)return api().toast('Create a project first.');
     showForm(recordId?'Edit opportunity':'Create an opportunity',`<form id="sg-form"><div class="sg-form-grid">${field('title','Opportunity title',o.title,'text','required')}${select('projectId','Project',projectOptions(),o.projectId,true)}${field('location','Location or Remote',o.location,'text','required')}${select('availability','Availability',['Weekends','Weekdays','Flexible'],o.availability)}${field('schedule','Session schedule',o.schedule,'text','required placeholder="Saturdays · 10:00–12:00"')}${field('hours','Hours per session',o.hours,'number','required min="0.5" max="24" step="0.5"')}${field('skills','Useful skills (comma-separated)',o.skills,'text','required')}${field('capacity','Concurrent assignment capacity',o.capacity,'number','required min="1" max="10000" step="1"')}${select('status','Listing status',['Open','Closed'],o.status)}${area('description','Role and onboarding details',o.description)}</div>${formEnd()}</form>`,'Open opportunities appear in the public matching page.');
-    bindForm(v=>{
+    bindForm(async v=>{
       if(!v.title||!v.location||!v.schedule||!v.skills||!v.description)return api().toast('Complete all required details.');
       const count=db().volunteerMatches.filter(a=>a.opportunityId===recordId&&a.status==='Assigned').length;
       if(num(v.capacity)<count)return api().toast('Capacity cannot be below the number already assigned.');
       v.hours=num(v.hours);v.capacity=num(v.capacity);v.cause=project(v.projectId)?.category||'Community Outreach';
-      if(transact('Saved volunteer opportunity',()=>{if(recordId)Object.assign(db().opportunities.find(x=>x.id===recordId),v);else db().opportunities.push({...v,id:id('OP')});})){api().closeModal();api().render();api().toast('Opportunity saved.');}
+      if(await transact('Saved volunteer opportunity',()=>{if(recordId)Object.assign(db().opportunities.find(x=>x.id===recordId),v);else db().opportunities.push({...v,id:id('OP')});})){api().closeModal();api().render();api().toast('Opportunity saved.');}
     });
   }
   function reviewApplication(recordId) {
     const a=db().volunteerMatches.find(a=>a.id===recordId),o=db().opportunities.find(o=>o.id===a?.opportunityId);
     if(!a)return;
     showForm('Review volunteer application',`<div class="sg-form-intro"><h3>${e(a.name)}</h3><p>${e(a.email)}${a.phone?' · '+e(a.phone):''}</p><p><strong>${e(o?.title||'Opportunity unavailable')}</strong></p><p>Skills: ${e(a.skills)}</p><p class="sg-prewrap">${e(a.motivation)}</p></div><div class="sg-steps compact">${stages.slice(0,4).map((s,i)=>`<div class="${a.status===s?'current':''}"><b>0${i+1}</b><span>${s}</span></div>`).join('')}</div><form id="sg-form"><div class="sg-form-grid">${select('status','Application stage',stages,a.status)}${field('orientationDate','Orientation date',a.orientationDate,'date')}${area('notes','Coordinator notes',a.notes,false)}</div><p class="sg-fine">Assigning creates or links a volunteer record. Orientation must be completed before assignment. Recording service adds verified hours to that volunteer.</p>${formEnd('Save review')}</form><div class="sg-service-summary"><strong>${num(a.verifiedHours)} verified service hours</strong>${a.status==='Assigned'?button('Record verified service','service',a.id,true):''}</div>${table(['Service date','Hours'],db().attendance.filter(x=>x.applicationId===a.id).map(x=>[date(x.date),num(x.hours)]))}`,'Application '+a.id);
-    bindForm(v=>{
+    bindForm(async v=>{
       if(v.status==='Orientation'&&!v.orientationDate)return api().toast('Set an orientation date.');
       if(v.status==='Assigned'){
         if(!['Orientation','Assigned'].includes(a.status))return api().toast('Move this application through orientation before assignment.');
@@ -236,7 +209,7 @@
       if(v.status==='Completed'&&(a.status!=='Assigned'&&a.status!=='Completed'||!num(a.verifiedHours)))return api().toast('Assign the volunteer and record their verified service before completing.');
       if(a.status==='Completed'&&v.status!=='Completed')return api().toast('Completed applications remain in the service history.');
       if(a.status==='Assigned'&&['Applied','Orientation'].includes(v.status))return api().toast('An assigned application can be completed or declined.');
-      if(transact('Reviewed volunteer opportunity application',()=>{
+      if(await transact('Reviewed volunteer opportunity application',()=>{
         const row=db().volunteerMatches.find(x=>x.id===recordId);Object.assign(row,v);
         if(v.status==='Assigned'){
           let person=db().volunteers.find(x=>x.email.toLowerCase()===row.email.toLowerCase());
@@ -252,13 +225,13 @@
     const a=db().volunteerMatches.find(a=>a.id===recordId);
     if(!a||a.status!=='Assigned')return api().toast('Assign the volunteer before recording service.');
     showForm('Record verified service',`<p class="sg-form-intro">Confirm attendance and hours for ${e(a.name)}.</p><form id="sg-form"><div class="sg-form-grid">${field('date','Service date',today(),'date',`required max="${today()}"`)}${field('hours','Hours verified','','number','required min="0.5" max="24" step="0.5"')}${consent('verified','I have verified attendance and these service hours.')}</div>${formEnd('Record hours')}</form>`);
-    bindForm(v=>{
+    bindForm(async v=>{
       if(v.verified!=='on')return api().toast('Confirm that the service was verified.');
       const row=db().volunteerMatches.find(x=>x.id===recordId),person=db().volunteers.find(x=>x.id===row?.personId);
       if(!person||row.status!=='Assigned')return api().toast('The assigned volunteer record is unavailable.');
       if(v.date>today()||v.date<(row.orientationDate||row.date))return api().toast('Use a service date after orientation and no later than today.');
       if(db().attendance.some(x=>x.personId===person.id&&x.date===v.date))return api().toast('Attendance already exists for this volunteer on that date.');
-      if(transact('Verified volunteer service hours',()=>{
+      if(await transact('Verified volunteer service hours',()=>{
         const hours=num(v.hours);row.verifiedHours=num(row.verifiedHours)+hours;person.hours=num(person.hours)+hours;
         db().attendance.unshift({id:id('ATT'),personId:person.id,name:person.name,date:v.date,status:'Present',hours,applicationId:row.id,opportunityId:row.opportunityId});
       })){api().render();reviewApplication(recordId);api().toast('Verified service added to volunteer attendance.');}
@@ -268,7 +241,7 @@
     const a=db().partnershipEnquiries.find(a=>a.id===recordId);if(!a)return;
     const owners=[['','Unassigned'],...db().staff.filter(x=>x.status==='Active').map(x=>x.name)];if(a.owner&&!owners.includes(a.owner))owners.push(a.owner);
     showForm('Review partnership enquiry',`<div class="sg-form-intro"><h3>${e(a.company)}</h3><p>${e(a.name)} · ${e(a.email)}${a.phone?' · '+e(a.phone):''}</p><p>${e(project(a.projectId)?.name||'Open to suggestions')} · ${e(a.type)}</p><p>Indicative budget: ${a.budget?money(a.budget):'Not specified'} · Team: ${a.teamSize||'Not specified'}</p><p class="sg-prewrap">${e(a.message)}</p></div><form id="sg-form"><div class="sg-form-grid">${select('status','Partnership stage',partnerStages,a.status)}${select('owner','Coordinator',owners,a.owner)}${field('followUp','Next follow-up',a.followUp,'date')}${field('reportDue','Next report due',a.reportDue,'date')}${area('notes','Discussion notes and agreed next steps',a.notes,false)}</div><p class="sg-fine">These dates are tracked here; no automated messages are sent. Agreed budgets do not count as received donations.</p>${formEnd('Save partnership')}</form>${a.projectId?button('Download project proposal','proposal',a.projectId,true):''}`,'Enquiry '+a.id);
-    bindForm(v=>{if(transact('Updated corporate partnership enquiry',()=>Object.assign(db().partnershipEnquiries.find(x=>x.id===recordId),v))){api().closeModal();api().render();api().toast('Partnership follow-up saved.');}});
+    bindForm(async v=>{if(await transact('Updated corporate partnership enquiry',()=>Object.assign(db().partnershipEnquiries.find(x=>x.id===recordId),v))){api().closeModal();api().render();api().toast('Partnership follow-up saved.');}});
   }
 
   function bind() {
@@ -291,7 +264,7 @@
     const recordId=el.dataset.id||'';
     switch(action){
       case 'sg-close':api().closeModal();break;
-      case 'sg-support':{const p=project(recordId);if(p)window.openDonation({project:p.name});break;}
+      case 'sg-support':{const p=project(recordId);if(p)window.openDonation({project:p.id});break;}
       case 'sg-apply':applicationForm(recordId);break;
       case 'sg-partner-enquiry':partnershipForm(recordId);break;
       case 'sg-proposal':downloadProposal(recordId);break;
@@ -305,5 +278,5 @@
     }
     return true;
   }
-  window.SevaGrowth={initialize,isPublic,isAdmin,renderPublic,renderAdmin,bind,homeSection,handleAction,filterOpportunities};
+  window.SevaGrowth={isPublic,isAdmin,renderPublic,renderAdmin,bind,homeSection,handleAction,filterOpportunities};
 })();

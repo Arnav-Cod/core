@@ -45,7 +45,7 @@
 
   function receipt(data, sample) {
     return '<div class="eyebrow">DONOR ACKNOWLEDGEMENT</div><h1>Donation receipt</h1><p class="sub">Thank you for helping build a bridge to a better tomorrow.</p>'+
-      '<div class="meta-grid">'+field('Receipt number',data.id || 'DRAFT')+field('Date',date(data.date))+field('Donor name',data.name || 'Donor')+field('Email',data.email)+field('Project / purpose',data.project || 'General fund')+field('Payment method',data.method || 'Not recorded')+'</div>'+
+      '<div class="meta-grid">'+field('Receipt number',data.id || 'DRAFT')+field('Date',date(data.date))+field('Donor name',data.name || 'Donor')+field('Email',data.email)+field('Project / purpose',data.project || 'General fund')+field('Payment method',data.method || 'Not recorded')+(data.paymentId ? field('Razorpay reference',data.paymentId) : '')+'</div>'+
       '<div class="amount-box"><span>Donation amount</span><strong>'+esc(money(data.amount))+'</strong><small>Indian rupees · INR</small></div>'+
       '<p class="note">'+(sample ? '<strong>SAMPLE / NOT VALID FOR TAX CLAIMS.</strong> This receipt uses demonstration information and does not confirm a payment.' : 'This acknowledgement records the supplied donation details. It does not establish eligibility for any tax exemption.')+'</p>'+
       '<div class="signature"><span>For the foundation</span><div class="signature-line"></div><small>Authorised signatory · signature required</small></div>';
@@ -126,7 +126,7 @@
     overlay.querySelector('[data-document-control="pdf"]').onclick = () => {
       try {
         buildFoundationPDF(type,data,brand,qr);
-        status.textContent = 'PDF file prepared. Check your downloads. The PDF is marked as a sample.';
+        status.textContent = 'PDF file prepared. Check your downloads.';
       } catch (error) {
         status.textContent = 'PDF could not be prepared in this browser. Download HTML and open it in a browser to Print / Save as PDF.';
         if (typeof window.toast === 'function') window.toast('Use Download HTML if PDF is unavailable in this browser.');
@@ -216,7 +216,13 @@
         paragraph('Thank you for helping build a bridge to a better tomorrow.');
         details([['Receipt number',data.id||'DRAFT'],['Date',date(data.date)],['Donor',data.name],['Email',data.email],['Purpose',data.project||'General fund'],['Payment method',data.method||'Not recorded']]);
         doc.setFillColor(238,246,238);doc.roundedRect(20,y,w-40,28,3,3,'F');text('DONATION AMOUNT',27,y+9,8,gray);text(safe(money(data.amount)),27,y+21,23,green,'helvetica','bold');y+=42;
-        paragraph('SAMPLE / NOT VALID FOR TAX CLAIMS.',10,true);paragraph('This demonstration receipt does not confirm a payment or establish eligibility for a tax deduction.');
+        if (data.demo === false) {
+          paragraph('Razorpay payment reference: ' + data.paymentId);
+          paragraph('Donation acknowledgement. Tax exemption requires a separate certificate.');
+        } else {
+          paragraph('SAMPLE / NOT VALID FOR TAX CLAIMS.',10,true);
+          paragraph('This demonstration receipt does not confirm a payment.');
+        }
       } else if(type==='tax-request'){
         paragraph('REQUEST SUMMARY - APPROVAL AND CERTIFICATE NUMBER PENDING',10,true);
         details([['Request reference',data.id||'DRAFT'],['Date',date(data.date)],['Donor',data.name],['Email',data.email],['Donation amount',money(data.amount)],['Project',data.project||'General fund']]);
@@ -231,7 +237,7 @@
         paragraph('DRAFT ONLY - Approval and signatures of the foundation and recipient are required.',9,true);
       }
       if(qr.dataURL){if(y+34>h-25){doc.addPage();header(true)}addQR(20,y,26);text(lines('Scan for a local verification preview. Same-browser demonstration data; not independent verification.',w-78,8),54,y+8,8,gray)}
-      for(let page=1;page<=doc.getNumberOfPages();page++){doc.setPage(page);doc.setDrawColor(226,233,226);doc.line(20,h-19,w-20,h-19);text('SAMPLE - Demonstration document. No legal or tax validity.',20,h-13,7,gold);text(page+' / '+doc.getNumberOfPages(),w-20,h-13,7,gray,'helvetica','normal',{align:'right'});}
+      for(let page=1;page<=doc.getNumberOfPages();page++){doc.setPage(page);doc.setDrawColor(226,233,226);doc.line(20,h-19,w-20,h-19);text(data.demo === false ? 'Foundation payment record' : 'SAMPLE - Demonstration document. No legal or tax validity.',20,h-13,7,gold);text(page+' / '+doc.getNumberOfPages(),w-20,h-13,7,gray,'helvetica','normal',{align:'right'});}
     }
     doc.setProperties({title:title+' - '+brand.name,subject:'Sample foundation document',author:brand.name});
     const filename=('seva-setu-'+type+'-'+(data.id||'sample')).replace(/[^a-zA-Z0-9._-]/g,'-')+'.pdf';
