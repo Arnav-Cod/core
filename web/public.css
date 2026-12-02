@@ -366,6 +366,7 @@ header {
     position: relative;
     height: 650px;
     overflow: hidden;
+    background: #102a50;
 }
 
 .swiper {
@@ -399,6 +400,9 @@ header {
     padding: 0 40px;
     margin: 0 auto;
     text-align: center;
+}
+
+.swiper-slide-active .slide-content {
     animation: fadeInUp 1s ease;
 }
 
@@ -6317,32 +6321,6 @@ button.floating-btn{border:0;cursor:pointer;padding:0;}
 @scope (.reference-site) {
 .logo-icon { background: white; border: 0; box-shadow: none; }
 .logo-icon img, .logo-icon-modern-mobile img { object-fit: contain; }
-.hero-slider { height: clamp(430px, 38vw, 540px); background: #102a50; }
-.foundation-slide { background: #102a50; color: white; }
-.foundation-slide::before { content: none; }
-.foundation-hero-inner {
-    width: min(100%, 1260px); height: 100%; margin: auto; display: grid;
-    grid-template-columns: 1.05fr 1fr; align-items: center; gap: 4%;
-    padding: 32px clamp(58px, 5.5vw, 88px) 50px;
-}
-.foundation-hero-copy h2 {
-    max-width: 17ch; color: white; font-size: clamp(2.2rem, 3.8vw, 3.7rem);
-    line-height: 1.09; letter-spacing: -.045em; text-wrap: balance;
-}
-.foundation-hero-copy p { max-width: 48ch; color: #e0e9f0; margin: 18px 0 25px; line-height: 1.65; }
-.foundation-hero-photo {
-    width: 100%; aspect-ratio: 1.58; background-size: 258% auto; background-position: 97% 1%;
-    border-radius: 18px; box-shadow: 0 12px 28px #0619314d;
-}
-.foundation-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.foundation-actions a {
-    display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px;
-    padding: 9px 17px; font-size: .94rem; font-weight: 600; text-decoration: none;
-}
-.foundation-primary { background: #ffb354; color: #172b44; }
-.foundation-secondary { border: 1px solid #9eafc2; color: white; }
-.foundation-primary:hover { background: #ffc77e; }
-.foundation-secondary:hover { background: #233f66; }
 .foundation-section { background: white; padding: clamp(40px, 5vw, 78px) 0; scroll-margin-top: 64px; }
 .foundation-heading { margin-bottom: 26px; font-size: clamp(1.9rem, 3vw, 2.8rem); line-height: 1.16; letter-spacing: -.035em; color: #12315a; }
 .initiative-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
@@ -6382,14 +6360,10 @@ button.floating-btn{border:0;cursor:pointer;padding:0;}
 }
 @media(max-width: 700px) {
     .hero-slider { height: auto; }
-    .hero-slider .swiper-wrapper { align-items: stretch; }
-    .foundation-slide { height: auto; }
-    .foundation-hero-inner { grid-template-columns: 1fr; height: auto; gap: 18px; padding: 26px 22px 46px; }
+    .hero-slider .swiper-slide { height: auto; min-height: 450px; padding: 32px 0 56px; }
+    .slide-content { padding: 0 22px; }
     .hero-topheaderbar .auth-buttons { display: flex; flex-direction: row; gap: 8px; }
     .hero-topheaderbar .auth-buttons a { flex: 1 1 auto; width: auto; padding: 8px; font-size: .88rem; text-align: center; }
-    .foundation-hero-copy h2 { font-size: clamp(1.85rem,7vw,2.6rem); }
-    .foundation-hero-copy p { margin: 10px 0 15px; }
-    .foundation-hero-photo { max-width: 420px; aspect-ratio: 2.7; background-position: 96% 6%; }
     .hero-slider .swiper-button-prev, .hero-slider .swiper-button-next { top: auto; bottom: 4px; width: 31px; height: 31px; }
     .hero-slider .swiper-button-prev:after, .hero-slider .swiper-button-next:after { font-size: 12px; }
     .foundation-columns { grid-template-columns: 1fr; }

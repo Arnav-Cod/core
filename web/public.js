@@ -29,19 +29,16 @@ const registrations = [
 ];
 const slides = [
   {
-    poster: 'education',
     en: ['Together We Can Build a Better Society.', 'From Dhanauri in Haridwar, we work with communities on education, health, livelihoods and the environment.'],
     hi: ['मिलकर बनाएं एक बेहतर समाज।', 'हरिद्वार के धनौरी से हम शिक्षा, स्वास्थ्य, आजीविका और पर्यावरण के लिए समुदायों के साथ काम करते हैं।'],
     link: '#pub-initiatives', label: 'Ongoing initiatives'
   },
   {
-    poster: 'food-support',
     en: ['Food for families and communities', 'Our volunteers distribute food packs and cooked meals, including emergency food supplies during disasters.'],
     hi: ['परिवारों और समुदायों के लिए भोजन', 'हमारे स्वयंसेवक राशन और पका हुआ भोजन वितरित करते हैं। आपदाओं में हम आपातकालीन खाद्य सहायता भी पहुंचाते हैं।'],
     link: artwork+'food-support.jpg', label: 'View food support poster'
   },
   {
-    poster: 'skills',
     en: ['Skills for a working life', 'Vocational training and digital skills open paths to employment and self-employment. Companies can support this work through a CSR partnership.'],
     hi: ['रोज़गार के लिए कौशल', 'व्यावसायिक और डिजिटल प्रशिक्षण रोज़गार और स्वरोज़गार के अवसर खोलता है। कंपनियाँ सीएसआर साझेदारी के माध्यम से सहयोग कर सकती हैं।'],
     link: '#partnerships', label: 'Explore CSR partnerships'
@@ -151,11 +148,10 @@ window.renderPublicSite=function(){
  <header><div class="header-content"><button class="mobile-menu-btn" data-public-action="menu" aria-label="Open navigation" aria-expanded="false">${fa('bars')}</button><span class="mobile-site-name">${name}</span><a class="logo-icon-modern-mobile" href="#pub-home" aria-label="${name} home">${logo}</a><nav class="nav-menu" aria-label="Public website">${nav}</nav></div></header>
  <main>
  <section id="pub-home" class="hero-slider"><div class="swiper heroSwiper"><div class="swiper-wrapper">
- ${slides.map((slide,i)=>`<div class="swiper-slide foundation-slide"><div class="foundation-hero-inner">
-   <div class="foundation-hero-copy"><h2 data-hero-title="${i}">${slide.en[0]}</h2>
-   <p data-hero-copy="${i}">${slide.en[1]}</p>
-   <div class="foundation-actions"><a class="foundation-primary" href="${slide.link}">${slide.label}</a>${action('Donate Now','donation','foundation-secondary')}</div></div>
-   <div class="foundation-hero-photo" style="background-image:url('${artwork}${slide.poster}.jpg')" aria-hidden="true"></div>
+ ${slides.map((slide,i)=>`<div class="swiper-slide" style="background-image:url('assets/reference/hero-${i+1}.jpg')"><div class="slide-content">
+   <h2 class="ngo-title" data-hero-title="${i}">${slide.en[0]}</h2>
+   <p class="ngo-desc" data-hero-copy="${i}">${slide.en[1]}</p>
+   <div class="slide-btns"><a class="btn-primary" href="${slide.link}">${slide.label}</a>${action('Donate Now','donation','btn-secondary','heart')}</div>
  </div></div>`).join('')}
  </div><button class="swiper-button-next" aria-label="Next slide"></button><button class="swiper-button-prev" aria-label="Previous slide"></button><div class="swiper-pagination"></div></div></section>
  ${initiativesSection()}
