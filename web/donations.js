@@ -29,7 +29,7 @@
     return checkoutScript;
   }
 
-  window.openDonation = async function ({project = ''} = {}) {
+  window.openDonation = async function ({project = '', amount = ''} = {}) {
     const {db, modal, esc} = window.Seva;
     modal('Make a donation', '<p id="donation-status" role="status">Checking online donations…</p>');
     const panel = document.getElementById('donation-status');
@@ -41,14 +41,14 @@
       return;
     }
 
-    const projects = db.projects.filter(p => p.status !== 'On hold');
+    const projects = db.projects.filter(p => p.status !== 'On hold' && (!p.sample || p.id === project || p.name === project));
     const options = projects.map(p => `<option value="${esc(p.id)}" ${project === p.id || project === p.name ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
     modal('Make a donation', `<form id="online-donation">
       ${mode === 'test' ? '<p class="notice">Test checkout. Use Razorpay test payment details. No money will be collected.</p>' : ''}
       <div class="form-grid">
         <div class="field"><label for="donor-name">Your name</label><input id="donor-name" name="name" autocomplete="name" required maxlength="120"></div>
         <div class="field"><label for="donor-email">Email</label><input id="donor-email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
-        <div class="field"><label for="donation-amount">Amount (₹)</label><input id="donation-amount" name="amount" type="number" min="1" step="0.01" required inputmode="decimal"></div>
+        <div class="field"><label for="donation-amount">Amount (₹)</label><input id="donation-amount" name="amount" type="number" value="${esc(amount)}" min="1" step="0.01" required inputmode="decimal"></div>
         <div class="field"><label for="donation-project">Give to</label><select id="donation-project" name="projectId"><option value="">General fund</option>${options}</select></div>
       </div><p role="status" aria-live="polite" id="donation-feedback"></p>
       <div class="form-actions"><button type="submit" class="btn primary">Continue to Razorpay</button></div></form>`,

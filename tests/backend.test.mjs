@@ -51,6 +51,27 @@ test('staff records persist and public access requires explicit visibility', asy
   assert.equal((await call('workspace','GET',undefined,auth)).status, 401);
 });
 
+test('older profiles receive foundation details while retaining staff edits', async t => {
+  const { call, login } = setup(t);
+  const auth = await login();
+  const workspace = await (await call('workspace', 'GET', undefined, auth)).json();
+  const official = workspace.data.settings;
+  workspace.data.settings = { name: 'Seva Setu Foundation', phone: '', email: 'office@example.org' };
+  assert.equal((await call('workspace', 'PUT', workspace, auth)).status, 200);
+  const restored = await (await call('workspace', 'GET', undefined, auth)).json();
+  const publicView = await (await call('public')).json();
+  for (const settings of [restored.data.settings, publicView.settings]) {
+    assert.equal(settings.name, official.name);
+    assert.equal(settings.mission, official.mission);
+    assert.equal(settings.phone, official.phone);
+    assert.equal(settings.website, official.website);
+    assert.equal(settings.email, 'office@example.org');
+  }
+  restored.data.settings.phone = '';
+  assert.equal((await call('workspace', 'PUT', restored, auth)).status, 200);
+  assert.equal((await (await call('public')).json()).settings.phone, '');
+});
+
 test('site owner login requires both gateway identity and matching configured email', async t => {
   const { env, call } = setup(t);
   delete env.ADMIN_PASSWORD;
@@ -67,6 +88,37 @@ test('site owner login requires both gateway identity and matching configured em
   assert.equal((await call('workspace','GET',undefined,{ ...owner, Cookie })).status,200);
   assert.equal((await call('workspace','GET',undefined,{ Cookie })).status,401);
   assert.equal((await call('workspace','GET',undefined,{ ...owner, 'oai-authenticated-user-id':'different-id', Cookie })).status,401);
+});
+
+test('existing workspaces and older backups receive the initiative catalogue once', async t => {
+  const { call, env, login, sqlite } = setup(t);
+  const auth = await login();
+  const read = async () => (await call('workspace', 'GET', undefined, auth)).json();
+  const before = await read();
+  sqlite.exec(`DELETE FROM workspace_fields WHERE name='initiativeCatalogueVersion';
+    DELETE FROM records WHERE collection='campaigns' OR (id LIKE 'SSF-INIT-%' AND id!='SSF-INIT-education');
+    UPDATE records SET body=json_set(body,'$.name','Local education programme') WHERE id='SSF-INIT-education'`);
+  await Promise.all([initialize(env.DB), initialize(env.DB)]);
+  const upgraded = await read();
+  assert.equal(upgraded.revision, before.revision + 1);
+  assert.equal(upgraded.data.projects.filter(p => p.initiative).length, 9);
+  assert.equal(upgraded.data.projects.find(p => p.id === 'SSF-INIT-education').name, 'Local education programme');
+  assert.equal(upgraded.data.campaigns.length, 5);
+  assert.deepEqual(upgraded.data.events, before.data.events);
+  const kit = upgraded.data.campaigns.find(c => c.suggestedAmount === 550);
+  assert.equal(kit.projectId, 'SSF-INIT-education');
+
+  delete upgraded.data.initiativeCatalogueVersion;
+  delete upgraded.data.campaigns;
+  upgraded.data.projects = upgraded.data.projects.filter(p => !p.initiative);
+  const restored = await (await call('workspace', 'PUT', upgraded, auth)).json();
+  assert.equal(restored.data.initiativeCatalogueVersion, 1);
+  assert.equal(restored.data.campaigns.length, 5);
+  restored.data.projects.find(p => p.id === kit.projectId).status = 'On hold';
+  assert.equal((await call('workspace', 'PUT', restored, auth)).status, 200);
+  const visible = await (await call('public')).json();
+  assert.ok(!visible.campaigns.some(c => c.id === kit.id));
+  assert.ok(visible.campaigns.some(c => c.projectId === ''));
 });
 
 test('event capacity, duplicates and stale staff saves are checked inside the transaction', async t => {

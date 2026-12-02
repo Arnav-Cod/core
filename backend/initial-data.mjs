@@ -1,5 +1,9 @@
 // Illustrative starting records for a new database.
+import { foundationProjects, foundationCampaigns } from './initiatives.mjs';
+
 export default {
+  initiativeCatalogueVersion: 1,
+  campaigns: foundationCampaigns,
   "members": [
     {
       "id": "SSF-M-2026-001",
@@ -287,8 +291,10 @@ export default {
     }
   ],
   "projects": [
+    ...foundationProjects,
     {
       "id": "SSF-P-001",
+      "sample": true,
       "name": "Shiksha Setu",
       "category": "Education",
       "budget": 300000,
@@ -306,6 +312,7 @@ export default {
     },
     {
       "id": "SSF-P-002",
+      "sample": true,
       "name": "Swasthya Saathi",
       "category": "Healthcare",
       "budget": 250000,
@@ -323,6 +330,7 @@ export default {
     },
     {
       "id": "SSF-P-003",
+      "sample": true,
       "name": "Nayi Disha",
       "category": "Women Empowerment",
       "budget": 200000,
@@ -340,6 +348,7 @@ export default {
     },
     {
       "id": "SSF-P-004",
+      "sample": true,
       "name": "Hariyali",
       "category": "Environment",
       "budget": 150000,
@@ -473,6 +482,7 @@ export default {
   "events": [
     {
       "id": "SSF-EVT-001",
+      "sample": true,
       "name": "Community Learning Day",
       "date": "2026-11-08",
       "time": "10:00",
@@ -486,6 +496,7 @@ export default {
     },
     {
       "id": "SSF-EVT-002",
+      "sample": true,
       "name": "Health & Wellness Camp",
       "date": "2026-11-15",
       "time": "09:00",
@@ -499,6 +510,7 @@ export default {
     },
     {
       "id": "SSF-EVT-003",
+      "sample": true,
       "name": "Plant a Greener Tomorrow",
       "date": "2026-11-22",
       "time": "07:30",
@@ -680,18 +692,20 @@ export default {
     }
   ],
   "settings": {
-    "name": "Seva Setu Foundation",
-    "tagline": "A bridge to a better tomorrow.",
-    "mission": "To bring people and resources together so communities can access education, wellbeing and opportunities to thrive.",
-    "vision": "A compassionate and inclusive society where every person has the opportunity to build a better future.",
-    "email": "",
-    "phone": "",
+    "profileVersion": 1,
+    "name": "SEVASETU FOUNDATION",
+    "tagline": "Together We Can Build a Better Society.",
+    "mission": "Quality Education for All\nHealthcare & Medical Support\nWomen Empowerment\nSkill Development & Employment\nEnvironmental Protection & Tree Plantation\nAnimal Welfare\nFood & Relief Distribution\nRural & Community Development\nYouth Development\nSocial Awareness Campaigns",
+    "vision": "To build an inclusive, educated, healthy, and empowered society where every individual has equal opportunities to live with dignity.",
+    "email": "Sevasetufoundationindia@gmail.com",
+    "phone": "+91 7895451729",
     "whatsapp": "",
-    "address": "",
+    "address": "Dhanauri, District Haridwar, Uttarakhand, India",
+    "website": "https://sevasetufoundationindia.org",
     "mapUrl": "",
-    "youtube": "",
-    "facebook": "",
-    "instagram": "",
+    "youtube": "https://www.youtube.com/@sevasetufoundationindia",
+    "facebook": "https://www.facebook.com/sevasetufoundation",
+    "instagram": "https://www.instagram.com/sevasetufoundation26/",
     "analyticsId": "",
     "membershipFee": 1000,
     "receiptPrefix": "SSF",
